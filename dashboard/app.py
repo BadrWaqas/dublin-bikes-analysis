@@ -59,7 +59,7 @@ st.set_page_config(page_title="Dublin Bikes Usage Patterns", page_icon="🚲", l
 def load_data() -> pd.DataFrame:
     frames = [pd.read_csv(DATA_PATH)]
     # On the hosted app, also pick up the snapshots GitHub Actions appends
-    # every 30 minutes (scripts/ci_append.py -> data/published/daily/).
+    # a few times a day (scripts/ci_append.py -> data/published/daily/).
     if DATA_PATH == PUBLISHED_DATA_PATH:
         frames += [pd.read_csv(f) for f in sorted(DAILY_DIR.glob("*.csv"))]
     df = pd.concat(frames, ignore_index=True)
@@ -122,7 +122,7 @@ def occupancy_over_time_figure(df: pd.DataFrame):
     return fig, pauses
 
 
-st.title("🚲 Dublin Bikes — Station Usage Patterns")
+st.title("🚲 Dublin Bikes: Station Usage Patterns")
 st.caption(
     "Data collected from the public Dublin Bikes GBFS feed "
     "(api.cyclocity.fr/contracts/dublin/gbfs). No API key required."
@@ -187,7 +187,7 @@ col4.metric("Snapshots collected", f"{filtered['query_time'].nunique():,}")
 st.divider()
 
 # --- Station map --------------------------------------------------------
-st.subheader("Station map — current bike availability")
+st.subheader("Station map: current bike availability")
 st.caption(
     "Color encodes occupancy (bikes available ÷ dock capacity) at the most recent "
     "snapshot in the selected range: dark = nearly full, light = nearly empty. "
@@ -220,7 +220,7 @@ st.divider()
 # --- Busiest vs quietest stations -------------------------------------------
 st.subheader("Which stations see the most demand?")
 st.caption(
-    "'Demand' here is read from low average occupancy — a station that sits mostly "
+    "'Demand' here is read from low average occupancy: a station that sits mostly "
     "empty is one where riders take bikes out faster than docks refill (e.g. downhill "
     "commuter routes), while a mostly-full station is a popular drop-off point. Both "
     "matter for rebalancing trucks, so we show both ends."
@@ -272,7 +272,7 @@ if n_days < 2:
 line_fig, pauses = occupancy_over_time_figure(filtered)
 caption = "Hourly network average (Dublin time)."
 if pauses:
-    skipped = "; ".join(f"{start:%-d %b} – {end:%-d %b}" for start, end in pauses)
+    skipped = "; ".join(f"{start:%-d %b} to {end:%-d %b}" for start, end in pauses)
     caption += f" The collector was paused {skipped}, so that stretch is skipped (dotted line)."
 st.caption(caption)
 st.plotly_chart(line_fig, width='stretch')
@@ -291,8 +291,8 @@ if selected_stations:
 # --- Hour x day-of-week heatmap ---------------------------------------------
 st.subheader("When is the network busiest?")
 st.caption(
-    "Average occupancy by hour of day and day of week — darker means more bikes docked "
-    "(less availability). The colour scale is stretched to the range in the data so "
+    "Average occupancy by hour of day and day of week. Darker means more bikes docked, "
+    "so more bikes to take and fewer free docks. The colour scale is stretched to the range in the data so "
     "differences are visible; blank cells are hours with no data collected."
 )
 

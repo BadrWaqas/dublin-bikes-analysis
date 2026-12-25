@@ -15,8 +15,8 @@ Storage layout:
 - data/published/daily/YYYY-MM-DD.csv          one plain-text file per day, appended to
 
 Plain-text daily files on purpose: each run only adds ~114 lines, and git
-stores appended text as tiny deltas. Rewriting one big .gz every 30 minutes
-would add a full copy of the file to the repo history on every run.
+stores appended text as tiny deltas. Rewriting one big .gz for every snapshot
+would add a full copy of the file to the repo history each time.
 
 Usage:
     python scripts/ci_append.py
